@@ -4,6 +4,14 @@ RUN THE APP
 
 1. Install Node.js and MongoDB Community Server.
 2. Start MongoDB on your computer.
+   On Windows, open Start, search for Services, and open the Services app.
+   Find MongoDB Server (or MongoDB), right-click it, and choose Start.
+   If its status is already Running, MongoDB is ready.
+
+   You can also open PowerShell as Administrator and run:
+      Start-Service MongoDB
+      Get-Service MongoDB
+
 3. Open a terminal in the project folder and run:
    npm install
 4. Start the website:
