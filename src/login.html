@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | Plated</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* This section arranges the sign-in forms to match the recipe site's narrow layout. */
+    .login-page { max-width: 460px; margin: 0 auto; padding: 24px 16px 48px; }
+    .login-page h1 { margin-bottom: 8px; font-size: 30px; }
+    .login-page > p { color: var(--mute); margin-bottom: 20px; }
+    .login-form { padding: 18px 0; border-top: 1px solid var(--line); }
+    .login-form h2 { font-size: 21px; margin-bottom: 12px; }
+    .login-form .btn { width: 100%; margin-top: 18px; }
+    #message { min-height: 24px; margin: 12px 0; color: var(--accent); font-weight: 700; }
+    #message.success { color: var(--leaf); }
+    .brand-link { display: inline-block; margin-bottom: 14px; color: var(--accent); text-decoration: none; font: 800 26px "Bricolage Grotesque", system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <main class="login-page">
+    <a class="brand-link" href="index.html">plated</a>
+    <h1>Welcome to Recipe Rush</h1>
+    <p>Log in to your recipe-sharing account or create one to get started.</p>
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <!-- This section contains the form existing users use to log in. -->
+    <form class="login-form" id="login-form">
+      <h2>Log In</h2>
+      <label for="login-email">Email</label>
+      <input class="inp" id="login-email" name="email" type="email" autocomplete="email" required>
+      <label for="login-password">Password</label>
+      <input class="inp" id="login-password" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Log In</button>
+    </form>
+
+    <!-- This section contains the form new users use to create an account. -->
+    <form class="login-form" id="signup-form">
+      <h2>Create Account</h2>
+      <label for="signup-username">Username</label>
+      <input class="inp" id="signup-username" name="username" autocomplete="username" required>
+      <label for="signup-bio">Short description</label>
+      <input class="inp" id="signup-bio" name="bio" maxlength="160" placeholder="What do you like to cook?">
+      <label for="signup-email">Email</label>
+      <input class="inp" id="signup-email" name="email" type="email" autocomplete="email" required>
+      <label for="signup-password">Password</label>
+      <input class="inp" id="signup-password" name="password" type="password" autocomplete="new-password" required>
+      <button class="btn" type="submit">Create Account</button>
+    </form>
+  </main>
+
+  <script>
+    // This section sends a form to the server and displays its success or error message.
+    async function sendForm(form, route) {
+      const message = document.getElementById("message");
+      const formData = new FormData(form);
+      const values = Object.fromEntries(formData.entries());
+
+      message.textContent = "";
+      message.classList.remove("success");
+
+      try {
+        const response = await fetch(route, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(values)
+        });
+        const result = await response.json();
+
+        message.textContent = result.message;
+        if (response.ok) {
+          localStorage.setItem("platedUser", JSON.stringify(result.user));
+          message.classList.add("success");
+          // This section shows the welcome message briefly before opening the recipe site.
+          window.setTimeout(function () {
+            window.location.href = "index.html";
+          }, 1200);
+        }
+      } catch (error) {
+        message.textContent = "Could not contact the server. Please try again.";
+      }
+    }
+
+    // This section sends the login form to the login endpoint.
+    document.getElementById("login-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      sendForm(event.currentTarget, "/login");
+    });
+
+    // This section sends the account form to the signup endpoint.
+    document.getElementById("signup-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      sendForm(event.currentTarget, "/signup");
+    });
+  </script>
+</body>
+</html>

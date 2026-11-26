@@ -1,0 +1,16 @@
+{
+  "name": "recipe-rush-plated",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A simple recipe-sharing app with MongoDB and Mongoose",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "show-data": "node showData.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5"
+  }
+}
