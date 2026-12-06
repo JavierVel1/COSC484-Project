@@ -23,6 +23,8 @@ const userData = [
 const recipeData = [
   {
     title: "Miso butter mushroom pasta",
+    calories: 640,
+    nutrition: { protein: 20, carbs: 82, fat: 24, fiber: 5, sugar: 4, sodium: 950, vitA: 150, vitC: 2, vitD: 2, calcium: 40, iron: 3.0, potassium: 620 },
     author: "marisol.cooks",
     emoji: "🍝",
     colors: ["#F3D9A4", "#C98A4B"],
@@ -49,6 +51,8 @@ const recipeData = [
   },
   {
     title: "Crispy chili tofu bowls",
+    calories: 560,
+    nutrition: { protein: 26, carbs: 68, fat: 20, fiber: 4, sugar: 3, sodium: 620, vitA: 10, vitC: 1, vitD: 0, calcium: 450, iron: 5.5, potassium: 430 },
     author: "tofutuesday",
     emoji: "🥢",
     colors: ["#F6B8A0", "#B3235B"],
@@ -75,6 +79,8 @@ const recipeData = [
   },
   {
     title: "Lemon ricotta pancakes",
+    calories: 330,
+    nutrition: { protein: 16, carbs: 32, fat: 15, fiber: 1, sugar: 4, sodium: 260, vitA: 140, vitC: 9, vitD: 1.2, calcium: 190, iron: 1.6, potassium: 150 },
     author: "sunday.batch",
     emoji: "🥞",
     colors: ["#FFF2A8", "#E6B93E"],
@@ -101,6 +107,8 @@ const recipeData = [
   },
   {
     title: "Sheet-pan harissa chicken",
+    calories: 780,
+    nutrition: { protein: 52, carbs: 34, fat: 48, fiber: 5, sugar: 4, sodium: 640, vitA: 90, vitC: 18, vitD: 0.5, calcium: 50, iron: 3.2, potassium: 1100 },
     author: "dad.dinners",
     emoji: "🍗",
     colors: ["#F2A07B", "#9C2F2F"],
@@ -127,6 +135,8 @@ const recipeData = [
   },
   {
     title: "Mango coconut chia pudding",
+    calories: 520,
+    nutrition: { protein: 10, carbs: 40, fat: 38, fiber: 18, sugar: 22, sodium: 40, vitA: 55, vitC: 30, vitD: 0, calcium: 230, iron: 4, potassium: 560 },
     author: "bowlsbyjo",
     emoji: "🥭",
     colors: ["#FFE08A", "#7FCBA0"],
@@ -152,6 +162,8 @@ const recipeData = [
   },
   {
     title: "Herby tomato toast",
+    calories: 260,
+    nutrition: { protein: 8, carbs: 38, fat: 9, fiber: 3.5, sugar: 6, sodium: 480, vitA: 60, vitC: 14, vitD: 0, calcium: 40, iron: 2.2, potassium: 380 },
     author: "you",
     emoji: "🍅",
     colors: ["#F3C48E", "#2F6B4E"],
