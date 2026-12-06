@@ -11,6 +11,7 @@ const SavedRecipe = require("./models/SavedRecipe");
 const Comment = require("./models/Comment");
 const Follow = require("./models/Follow");
 const Message = require("./models/Message");
+const MealLog = require("./models/MealLog");
 
 // This section creates the web server and lets it read JSON form requests.
 const app = express();
@@ -125,7 +126,8 @@ app.get("/api/site-data", async function (request, response) {
         .populate("recipient", "username")
         .populate("sharedRecipe", "title emoji colors")
         .sort({ createdAt: 1 })
-        .lean()
+        .lean(),
+      MealLog.find({ user: user._id }).sort({ createdAt: 1 }).lean()
     ]);
 
     const commentList = results[2];
@@ -160,6 +162,8 @@ app.get("/api/site-data", async function (request, response) {
           return [ingredient.quantity, ingredient.unit, ingredient.name];
         }),
         steps: recipe.steps,
+        cal: recipe.calories || 0,
+        nut: recipe.nutrition || {},
         source: recipe.source
       };
     });
@@ -185,6 +189,8 @@ app.get("/api/site-data", async function (request, response) {
       user: {
         username: user.username,
         bio: user.bio,
+        heightCm: user.heightCm || null,
+        weightKg: user.weightKg || null,
         followers: results[5],
         following: results[6]
       },
@@ -196,7 +202,10 @@ app.get("/api/site-data", async function (request, response) {
       likedIds: results[4].map(function (like) {
         return String(like.recipe);
       }),
-      messages: messageList
+      messages: messageList,
+      meals: results[8].map(function (log) {
+        return { id: String(log._id), recipeId: String(log.recipe), servings: log.servings, date: log.date };
+      })
     });
   } catch (error) {
     console.error("Could not load website data:", error.message);
@@ -257,12 +266,20 @@ app.post("/api/recipes", async function (request, response) {
       return response.status(404).json({ message: "User not found." });
     }
 
+    const nutrition = {};
+    ["protein", "carbs", "fat", "fiber", "sugar", "sodium", "vitA", "vitC", "vitD", "calcium", "iron", "potassium"].forEach(function (key) {
+      const value = Number((data.nutrition || {})[key]);
+      if (value > 0) nutrition[key] = value;
+    });
+
     const recipe = await Recipe.create({
       title: data.title,
       author: author._id,
       emoji: "🍽️",
       colors: ["#DDEB7A", "#2F6B4E"],
       cookTime: Number(data.cookTime) || 30,
+      calories: Number(data.calories) > 0 ? Number(data.calories) : undefined,
+      nutrition: nutrition,
       servings: 2,
       mealTypes: data.mealTypes || [],
       diet: data.diet || "Home cooked",
@@ -374,6 +391,85 @@ app.post("/api/messages", async function (request, response) {
   } catch (error) {
     console.error("Message could not be sent:", error.message);
     return response.status(500).json({ message: "Unable to send this message." });
+  }
+});
+
+// This route saves a user's private height and weight, used to judge which recipes suit them.
+app.post("/api/profile", async function (request, response) {
+  const username = request.body.username;
+  const heightCm = Number(request.body.heightCm);
+  const weightKg = Number(request.body.weightKg);
+
+  if (!username || !(heightCm >= 100 && heightCm <= 250) || !(weightKg >= 25 && weightKg <= 300)) {
+    return response.status(400).json({ message: "Please enter a valid height and weight." });
+  }
+
+  try {
+    const user = await User.findOneAndUpdate(
+      { username: username },
+      { $set: { heightCm: heightCm, weightKg: weightKg } },
+      { new: true, runValidators: true }
+    );
+
+    if (!user) {
+      return response.status(404).json({ message: "User not found." });
+    }
+
+    return response.json({ heightCm: user.heightCm, weightKg: user.weightKg });
+  } catch (error) {
+    console.error("Profile could not be saved:", error.message);
+    return response.status(500).json({ message: "Unable to save your information." });
+  }
+});
+
+// This route logs a meal a user ate today so their daily nutrition totals can be tracked.
+app.post("/api/meals", async function (request, response) {
+  const username = request.body.username;
+  const recipeId = request.body.recipeId;
+  const date = String(request.body.date || "");
+  const servings = Number(request.body.servings);
+
+  if (!username || !mongoose.isValidObjectId(recipeId) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !(servings >= 0.25 && servings <= 20)) {
+    return response.status(400).json({ message: "A username, recipe, date, and number of servings are required." });
+  }
+
+  try {
+    const user = await User.findOne({ username: username });
+    const recipe = await Recipe.findById(recipeId);
+
+    if (!user || !recipe) {
+      return response.status(404).json({ message: "User or recipe not found." });
+    }
+
+    const log = await MealLog.create({ user: user._id, recipe: recipe._id, servings: servings, date: date });
+    return response.status(201).json({ id: String(log._id), recipeId: String(recipe._id), servings: log.servings, date: log.date });
+  } catch (error) {
+    console.error("Meal could not be logged:", error.message);
+    return response.status(500).json({ message: "Unable to log this meal." });
+  }
+});
+
+// This route removes one logged meal that belongs to the user.
+app.post("/api/meals/delete", async function (request, response) {
+  const username = request.body.username;
+  const id = request.body.id;
+
+  if (!username || !mongoose.isValidObjectId(id)) {
+    return response.status(400).json({ message: "A username and meal are required." });
+  }
+
+  try {
+    const user = await User.findOne({ username: username });
+    const result = user ? await MealLog.deleteOne({ _id: id, user: user._id }) : { deletedCount: 0 };
+
+    if (result.deletedCount !== 1) {
+      return response.status(404).json({ message: "Meal not found." });
+    }
+
+    return response.json({ deleted: true });
+  } catch (error) {
+    console.error("Meal could not be removed:", error.message);
+    return response.status(500).json({ message: "Unable to remove this meal." });
   }
 });
 
