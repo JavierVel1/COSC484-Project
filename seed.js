@@ -1,3 +1,6 @@
+// AI assistance: Copilot (AI assistant using Copilot SDK in VS Code).
+// Prompt: "Can you create a mongoBD for my project".
+
 // This section connects to the database and loads the models used by the sample data.
 const connectDatabase = require("./db");
 const mongoose = require("mongoose");

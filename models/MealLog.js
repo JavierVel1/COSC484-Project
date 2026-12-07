@@ -1,3 +1,6 @@
+// AI assistance: Copilot (AI assistant using Copilot SDK in VS Code).
+// Prompt: "Can you create a mongoBD for my project".
+
 // This section loads Mongoose so this file can describe a logged meal.
 const mongoose = require("mongoose");
 

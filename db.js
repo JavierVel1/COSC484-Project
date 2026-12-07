@@ -1,3 +1,6 @@
+// AI assistance: Copilot (AI assistant using Copilot SDK in VS Code).
+// Prompt: "Can you create a mongoBD for my project".
+
 // This section loads the database address from the local .env file.
 require("dotenv").config();
 const mongoose = require("mongoose");

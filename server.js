@@ -1,3 +1,6 @@
+// AI assistance: Copilot (AI assistant using Copilot SDK in VS Code).
+// Prompt: "Can you create a mongoBD for my project".
+
 // This section loads the server tools and the database connection.
 require("dotenv").config();
 const express = require("express");
